@@ -1,0 +1,81 @@
+package com.example.social_media_app_backend.service;
+
+import com.example.social_media_app_backend.Repository.UserRepository;
+import com.example.social_media_app_backend.entity.User;
+import com.example.social_media_app_backend.utility.JwtProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class UserServiceImplementation implements UserService{
+    @Autowired
+    private UserRepository userRepository;
+    @Override
+    public User registerUser(User user) {
+       return  null;
+    }
+
+    @Override
+    public User findUserById(Integer id) throws Exception {
+        Optional<User> user =userRepository.findById(id);
+        if (user.isPresent()){
+            return user.get();
+        }
+        throw new Exception("the user with the id is not present in db:"+id);
+    }
+
+    @Override
+    public User findUserByEmail(String email) {
+        User user=userRepository.findByEmail(email);
+        return user;
+    }
+
+    @Override
+    public User followUser(Integer reqUserId, Integer id2) throws Exception{
+        User reqUser=findUserById(reqUserId);
+        User user2=findUserById(id2);
+        user2.getFollowers().add(reqUser.getId());
+        reqUser.getFollowings().add(user2.getId());
+        userRepository.save(reqUser);
+        userRepository.save(user2);
+        return reqUser;
+    }
+
+    @Override
+    public User updateUser(User user,Integer id) throws Exception {
+        Optional<User>user1=userRepository.findById(id);
+        if (user1.isEmpty()){
+            throw new Exception("user does't exist using by id:"+id);
+        }
+        User olduser=user1.get();
+        if (user.getFirstName()!=null){
+            olduser.setFirstName(user.getFirstName());
+        }
+        if (user.getLastName()!=null){
+            olduser.setLastName(user.getLastName());
+        }
+        if (user.getEmail()!=null){
+            olduser.setEmail(user.getEmail());
+        }
+        if (user.getGender()!=null){
+            olduser.setGender(user.getGender());
+        }
+        userRepository.save(olduser);
+        return olduser;
+    }
+
+    @Override
+    public List<User> searchUser(String query) {
+        return userRepository.searchUser(query);
+    }
+
+    @Override
+    public User getUserByJwtToken(String jwt) {
+        String email= JwtProvider.getEmailFromJwtToken(jwt);
+        User user=userRepository.findByEmail(email);
+        return user;
+    }
+}
